@@ -3,17 +3,18 @@
 /** @var list<array<string, mixed>> $porSite */
 /** @var list<array<string, mixed>> $falhas */
 $cards = [
-    'acessos_hoje'       => 'Acessos hoje',
-    'acessos_7d'         => 'Acessos em 7 dias',
-    'falhas_hoje'        => 'Falhas de liberação hoje',
-    'helpdesk_pendentes' => 'Pendentes no helpdesk',
-    'sites_ativos'       => 'Sites ativos',
+    'acessos_hoje'       => ['Acessos hoje', 'visitantes'],
+    'acessos_7d'         => ['Acessos em 7 dias', 'atividade'],
+    'falhas_hoje'        => ['Falhas de liberação hoje', 'alerta'],
+    'helpdesk_pendentes' => ['Pendentes no helpdesk', 'relogio'],
+    'sites_ativos'       => ['Sites ativos', 'sites'],
 ];
 ?>
 <h1>Início</h1>
 <div class="indicadores">
-    <?php foreach ($cards as $k => $rotulo): ?>
+    <?php foreach ($cards as $k => [$rotulo, $ic]): ?>
         <div class="indicador<?= in_array($k, ['falhas_hoje', 'helpdesk_pendentes'], true) && $indicadores[$k] > 0 ? ' indicador-alerta' : '' ?>">
+            <span class="indicador-icone"><?= icone($ic, 20) ?></span>
             <span class="valor"><?= e(number_format($indicadores[$k], 0, ',', '.')) ?></span>
             <span class="rotulo"><?= e($rotulo) ?></span>
         </div>

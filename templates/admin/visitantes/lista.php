@@ -16,7 +16,7 @@ $hd = [
 ?>
 <div class="titulo-acoes">
     <h1>Visitantes</h1>
-    <a class="botao-secundario" href="/admin/visitantes/exportar<?= $qs !== '' ? '?' . e($qs) : '' ?>">Exportar CSV</a>
+    <a class="botao-secundario" href="/admin/visitantes/exportar<?= $qs !== '' ? '?' . e($qs) : '' ?>"><?= icone('download', 16) ?>Exportar CSV</a>
 </div>
 
 <form method="get" action="/admin/visitantes" class="filtros">

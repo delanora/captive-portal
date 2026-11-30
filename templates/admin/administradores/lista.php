@@ -4,7 +4,7 @@
 ?>
 <div class="titulo-acoes">
     <h1>Administradores</h1>
-    <a class="botao" href="/admin/administradores/novo">Novo administrador</a>
+    <a class="botao" href="/admin/administradores/novo"><?= icone('mais', 16) ?>Novo administrador</a>
 </div>
 <div class="tabela">
     <table>

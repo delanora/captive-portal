@@ -13,6 +13,8 @@ $tema = $base && !empty($site['cor_primaria']) ? $base . '/tema.css?v=' . substr
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#FFFFFF">
     <?php if (!empty($redirect)): ?>
     <meta http-equiv="refresh" content="8;url=<?= e($redirect) ?>">
     <?php endif; ?>
@@ -25,11 +27,11 @@ $tema = $base && !empty($site['cor_primaria']) ? $base . '/tema.css?v=' . substr
     <main class="card">
         <?php if (!empty($previa)): ?><p class="previa"><span>Prévia</span></p><?php endif; ?>
         <header class="cabecalho">
-            <img class="logo" src="<?= e($logo) ?>" alt="" width="72" height="72">
+            <img class="logo" src="<?= e($logo) ?>" alt="" width="80" height="80">
             <h1><?= e($tituloPagina) ?></h1>
         </header>
         <?= $content ?>
-        <footer class="rodape">Wi-Fi por Embracore</footer>
+        <footer class="rodape"><?= icone('sites', 14) ?>Wi-Fi por Embracore</footer>
     </main>
     <script src="/assets/portal.js" defer></script>
 </body>

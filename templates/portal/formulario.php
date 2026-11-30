@@ -12,7 +12,7 @@ $base = '/guest/s/' . rawurlencode((string) $site['unifi_site']);
 <?php endif; ?>
 
 <?php if ($erros !== []): ?>
-    <p class="alerta" role="alert">Confira os campos destacados.</p>
+    <p class="alerta" role="alert"><?= icone('alerta', 18) ?>Confira os campos destacados.</p>
 <?php endif; ?>
 
 <form method="post" action="<?= empty($previa) ? e($base) . '/conectar' : '#' ?>" novalidate>

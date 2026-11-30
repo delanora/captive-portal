@@ -3,7 +3,7 @@
 ?>
 <div class="titulo-acoes">
     <h1>Sites</h1>
-    <a class="botao" href="/admin/sites/novo">Novo site</a>
+    <a class="botao" href="/admin/sites/novo"><?= icone('mais', 16) ?>Novo site</a>
 </div>
 <div class="tabela">
     <table>

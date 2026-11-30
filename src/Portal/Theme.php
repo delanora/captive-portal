@@ -10,7 +10,7 @@ namespace App\Portal;
  */
 final class Theme
 {
-    public const PADRAO = '#2C5A8C';
+    public const PADRAO = '#2563EB';
     public const CONTRASTE_MIN = 4.5;
 
     /** Normaliza para #RRGGBB maiúsculo ou devolve null se inválida. */

@@ -1,56 +1,65 @@
 # Guia de design
 
-Base visual do painel e do portal do visitante. Software operacional, sóbrio e denso: tela branca,
-texto em tinta azul-marinho, estrutura desenhada por linhas finas de 1px, cor gasta apenas com ação e estado.
-Os tokens estão em `public/assets/admin.css` e `public/assets/portal.css` (variáveis CSS em `:root`).
+Visual amigável, inspirado em produtos comerciais: dashboards SaaS (Linear, Stripe, Vercel) no painel e
+páginas de splash de Wi-Fi para visitantes no portal. Cantos arredondados, sombras suaves, bastante espaço
+e um azul vivo como única cor de ação. Tokens em `public/assets/admin.css` e `public/assets/portal.css`.
+
+## Temas
+
+| Área | Temas | Como escolhe |
+|---|---|---|
+| Painel | claro e escuro | o administrador escolhe Claro, Escuro ou Sistema (cookie `cp_tema`); prioridade: escolha do usuário → sistema → claro. O servidor já entrega o tema no HTML, sem piscar |
+| Portal do visitante | **somente claro** | `color-scheme: light`, sem variação pelo sistema (controles nativos também ficam claros) |
 
 ## Cores
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--primaria` | `#2C5A8C` | única cor de ação: botão principal, links, foco, menu selecionado. Hover `#1F3F66`, pressionado `#163059` |
-| `--primaria-suave` | `#EEF3F9` / texto `#1F3F66` | botão secundário |
-| `--marca` | `#2F5D4F` | estado confirmado. Suave `#DBE7E2` com texto `#21443A` (botão de confirmação) |
-| `--tinta` | `#0E1A2B` | texto principal. Nunca preto puro |
-| `--ardosia` | `#5C6678` | texto secundário, cabeçalho de tabela |
-| `--sutil` | `#616B80` | texto mais claro permitido sobre branco (4,5:1). Tons abaixo disso só em preenchimentos |
-| `--poco` | `#F4F5F8` | hover de linha, campos desabilitados |
-| `--linha` | `rgba(14,26,43,.12)` | linha padrão; `.08` suave; `.20` sob cabeçalho de tabela |
-| aviso | fundo `#F8F2DA`, borda `#E5D696`, texto `#7A5E10` | pendente, rascunho, revisar |
-| perigo | fundo `#F7EAEA`, borda `#E4B9B9`, texto `#7A1F1F` | erro e ações destrutivas. Nunca decorativo |
-| sucesso | fundo `#E2F3E9`, borda `#A5D6B9`, texto `#1D6B41` | ativo, liberado, enviado |
-| info | fundo `#E3EDFA`, borda `#A9C5EA`, texto `#24558F` | informação neutra |
+| Token | Claro | Escuro | Uso |
+|---|---|---|---|
+| `--acao` | `#2563EB` | `#2563EB` (texto `#8AB4FF`) | botões principais, links, item ativo, foco. Hover `#1D4ED8` |
+| `--acao-suave` | `#EFF4FF` | `#1E2A4A` | botão secundário, item ativo do menu |
+| `--fundo` | `#F5F7FB` | `#0F141C` | fundo da aplicação (nunca preto puro) |
+| `--superficie` | `#FFFFFF` | `#161D27` | cartões, tabelas, formulários |
+| `--superficie-2` | `#F8FAFC` | `#1C2532` | cabeçalho de tabela, hover, campos desabilitados |
+| `--texto` | `#0F172A` | `#E6EAF0` | texto principal |
+| `--texto-2` | `#475569` | `#A4AFBF` | texto secundário |
+| `--texto-3` | `#64748B` | `#8592A5` | dicas, rótulos pequenos (contraste mínimo 4,5:1) |
+| `--borda` | `#E2E8F0` | `#283243` | divisórias e bordas de campos |
 
-Tema escuro (automático pelo sistema): fundo `#0A111C`, cartões `#131F2E`, texto `#E6EBF2`, secundário `#9BA5B5`,
-links `#6096D0`; botões preenchidos mantêm `#2C5A8C` com texto branco.
+Estados (fundo suave + texto escuro do mesmo tom; no escuro, fundo escuro + texto claro e menos saturado):
+sucesso verde `#ECFDF3`/`#067647`, aviso âmbar `#FFFAEB`/`#B54708`, erro vermelho `#FEF3F2`/`#B42318`,
+informação azul `#EFF8FF`/`#175CD3`. Cor só onde significa algo: ação ou estado.
+
+Cor do site no portal: cada site pode trocar a cor de ação, desde que o texto branco tenha contraste ≥ 4,5:1.
 
 ## Tipografia
 
-- **Inter** (pilha: `Inter, system-ui, ...`), pesos 400/500/600. Corpo 14px / 1,5; pequeno 13px.
-- Escala: título 24px/600, seção 19px/600, subseção 16px/600, rótulo 13px/600, rótulo pequeno 11,5px/600.
-- **IBM Plex Mono** (pilha monoespaçada) só para identificadores reais: MAC, ID de site UniFi, códigos, data/hora em tabelas. Nunca para rótulos ou decoração.
-- Só a primeira letra maiúscula em títulos, botões e cabeçalhos de tabela.
+- **Inter** (pilha com fonte do sistema), 400/500/600/700. Corpo 14px no painel, 16px no portal.
+- Títulos: 24px/700 (página), 18px/600 (seção), 15px/600 (cartão).
+- Monoespaçada só para identificadores (MAC, ID UniFi, CPF, data/hora em tabela).
+- Só a primeira letra maiúscula em títulos, botões e menus.
 
-## Layout e forma
+## Forma e espaço
 
-- Base de 8px: 4, 8, 12, 16, 24, 32, 48, 64.
-- Controles com 32px de altura. No celular, campos de digitação com texto de 16px (evita zoom no iOS) e alvos de toque de 44px.
-- Cantos: 2px em campos e chips, 4px em botões, cartões e painéis, 6px em superfícies grandes; arredondamento total só em pills.
-- Profundidade plana: linhas finas no lugar de sombras. Foco é um anel: borda azul de 1px com halo `#DCE7F2` de 3px.
-- Sem gradientes, vidro fosco ou sombras coloridas.
+- Base de 4px; espaçamentos 8, 12, 16, 20, 24, 32.
+- Cantos: 8px em campos e botões, 12px em cartões, 16px no cartão do portal, pills totalmente arredondadas.
+- Sombras suaves e neutras no tema claro (`0 1px 2px` + `0 4px 12px` com 6% de opacidade). No escuro, a elevação vem da superfície mais clara.
+- Controles com 38px de altura no painel e 48px no portal; alvos de toque de pelo menos 44px.
+- Foco sempre visível: anel azul de 3px com transparência.
 
 ## Componentes
 
-- **Botões**: 32px, padding `0 14px`, 13px/600, canto 4px. Principal (azul sólido), secundário (azul suave), confirmação (verde suave), perigo (vermelho suave), fantasma (sem fundo, cinza no hover). Desabilitado: 45% de opacidade.
-- **Campos**: brancos, linha de 1px, canto 2px, `7px 10px`. Rótulo acima; "opcional" em cinza sutil.
-- **Painéis**: brancos, linha de 1px, canto 4px, sem sombra. Cabeçalho 13px/600 separado por linha suave.
-- **Tabelas**: cabeçalho branco 11,5px/600 ardósia sobre linha de 20%; linhas de uma altura, divididas por linha fina, cinza só no hover. Sem zebra.
-- **Pills de estado**: arredondadas, `2px 8px`, texto pequeno em negrito sobre o fundo suave do estado. Só quando carregam informação.
+- **Barra lateral** (painel): 240px, ícones de 18px com rótulo, item ativo em fundo azul suave; no celular vira barra superior com rolagem.
+- **Botões**: principal (azul sólido), secundário (azul suave), confirmação (verde suave), perigo (vermelho suave), fantasma (sem fundo).
+- **Cartões**: superfície branca, canto 12px, sombra suave; cabeçalho com título de 15px.
+- **Indicadores** (início): cartão com ícone em círculo de cor suave, número grande e rótulo.
+- **Tabelas**: dentro de cartão, cabeçalho em `--superficie-2`, linhas com hover suave.
+- **Pills de estado**: arredondadas, texto 12px/600 sobre fundo suave do estado.
+- **Ícones**: traço de 2px (estilo Lucide), SVG inline em `currentColor`, definidos em `src/helpers.php` (`icone()`).
 
-## Regras
+## Portal do visitante
 
-- Tela branca; estrutura por linhas de 1px.
-- Cor só significa algo: ação (azul) ou estado (verde, âmbar, vermelho).
-- Dado é dado: número em célula, não frase repetindo a tabela.
-- Nada de parágrafos explicando como a tela funciona. Erros e estados vazios dizem o que aconteceu e o que fazer.
-- Nada de rótulos em maiúsculas espaçadas acima de títulos, nem destaque colorido ou itálico dentro de título.
+- Cartão central de até 420px sobre fundo claro levemente azulado; no celular ocupa a tela toda.
+- Logo do estabelecimento em destaque, título amigável e uma linha de boas-vindas.
+- Campos de 48px com texto de 16px (sem zoom no iOS), botão largo de 48px.
+- Confirmação com ícone de sucesso em círculo; erros com ícone de alerta e ação clara ("Tentar novamente").
+- Funciona sem JavaScript (máscaras são só conforto).

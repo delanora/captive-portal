@@ -4,7 +4,7 @@
 ?>
 <div class="titulo-acoes">
     <h1>Controladoras</h1>
-    <a class="botao" href="/admin/controladoras/nova">Nova controladora</a>
+    <a class="botao" href="/admin/controladoras/nova"><?= icone('mais', 16) ?>Nova controladora</a>
 </div>
 <div class="tabela">
     <table>

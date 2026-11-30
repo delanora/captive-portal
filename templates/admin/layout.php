@@ -13,38 +13,55 @@ $itens = [
     'administradores' => ['/admin/administradores', 'Administradores'],
     'auditoria'       => ['/admin/auditoria', 'Auditoria'],
 ];
+$tema = tema_painel();
+$iconeFlash = ['ok' => 'ok', 'erro' => 'alerta', 'aviso' => 'alerta', 'senha' => 'senha'];
 ?>
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR"<?= $tema ? ' data-tema="' . e($tema) . '"' : '' ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="color-scheme" content="<?= $tema === 'claro' ? 'light' : ($tema === 'escuro' ? 'dark' : 'light dark') ?>">
     <title>Painel | Portal cativo Embracore</title>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="stylesheet" href="/assets/admin.css">
+    <script src="/assets/admin.js" defer></script>
 </head>
-<body>
+<body class="<?= $usuario ? 'com-menu' : 'sem-menu' ?>">
 <?php if ($usuario): ?>
-    <header class="topo">
-        <a class="marca" href="/admin"><img src="/assets/logo.png" alt="" width="24" height="24">Portal cativo</a>
+    <aside class="lateral-menu">
+        <a class="marca" href="/admin">
+            <img src="/assets/logo.png" alt="" width="28" height="28">
+            <span>Portal cativo</span>
+        </a>
         <nav class="menu" aria-label="Menu principal">
             <?php foreach ($itens as $chave => [$href, $rotulo]): ?>
-                <a href="<?= e($href) ?>"<?= $menu === $chave ? ' class="ativo" aria-current="page"' : '' ?>><?= e($rotulo) ?></a>
+                <a href="<?= e($href) ?>"<?= $menu === $chave ? ' class="ativo" aria-current="page"' : '' ?>>
+                    <?= icone($chave) ?><span><?= e($rotulo) ?></span>
+                </a>
             <?php endforeach; ?>
         </nav>
-        <div class="conta">
-            <a href="/admin/conta/senha" title="Trocar senha"><?= e($usuario['nome']) ?></a>
+        <div class="menu-rodape">
+            <div class="seletor-tema" role="group" aria-label="Tema do painel">
+                <button type="button" data-tema-opcao="claro" title="Tema claro" aria-pressed="<?= $tema === 'claro' ? 'true' : 'false' ?>"><?= icone('sol', 16) ?><span class="sr">Claro</span></button>
+                <button type="button" data-tema-opcao="escuro" title="Tema escuro" aria-pressed="<?= $tema === 'escuro' ? 'true' : 'false' ?>"><?= icone('lua', 16) ?><span class="sr">Escuro</span></button>
+                <button type="button" data-tema-opcao="sistema" title="Seguir o sistema" aria-pressed="<?= $tema === null ? 'true' : 'false' ?>"><?= icone('sistema', 16) ?><span class="sr">Sistema</span></button>
+            </div>
+            <a class="conta-link" href="/admin/conta/senha" title="Trocar senha">
+                <span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr((string) $usuario['nome'], 0, 1))) ?></span>
+                <span class="conta-nome"><?= e($usuario['nome']) ?></span>
+            </a>
             <form method="post" action="/admin/logout">
                 <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
-                <button type="submit" class="link">Sair</button>
+                <button type="submit" class="menu-sair"><?= icone('sair') ?><span>Sair</span></button>
             </form>
         </div>
-    </header>
+    </aside>
 <?php endif; ?>
     <main class="conteudo<?= $usuario ? '' : ' conteudo-login' ?>">
         <?php foreach ($flash as $f): ?>
-            <div class="aviso aviso-<?= e($f['tipo']) ?>" role="status"><?= e($f['msg']) ?></div>
+            <div class="aviso aviso-<?= e($f['tipo']) ?>" role="status"><?= icone($iconeFlash[$f['tipo']] ?? 'alerta') ?><span><?= e($f['msg']) ?></span></div>
         <?php endforeach; ?>
         <?= $content ?>
     </main>

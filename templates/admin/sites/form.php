@@ -149,7 +149,7 @@ $cor = (string) ($s['cor_primaria'] ?? '');
                     <button type="submit" class="botao-confirmar bloco">Ativar portal</button>
                 <?php endif; ?>
             </form>
-            <a class="botao-secundario bloco" href="/admin/sites/<?= e($s['id']) ?>/previa" target="_blank" rel="noopener">Abrir prévia</a>
+            <a class="botao-secundario bloco" href="/admin/sites/<?= e($s['id']) ?>/previa" target="_blank" rel="noopener"><?= icone('olho', 16) ?>Abrir prévia</a>
         </div>
     </section>
 
@@ -195,4 +195,3 @@ $cor = (string) ($s['cor_primaria'] ?? '');
 </aside>
 <?php endif; ?>
 </div>
-<script src="/assets/admin.js" defer></script>
