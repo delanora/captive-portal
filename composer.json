@@ -1,0 +1,23 @@
+{
+    "name": "embracore/captive-portal",
+    "description": "Portal cativo Embracore v2 para redes Wi-Fi de visitantes UniFi",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.4",
+        "ext-pdo_mysql": "*",
+        "ext-curl": "*",
+        "ext-mbstring": "*",
+        "ext-sodium": "*",
+        "ext-intl": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

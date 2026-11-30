@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Config;
+use App\Http\Response;
+use App\Http\Router;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+// Erros nunca são exibidos ao usuário; vão para o log do PHP-FPM.
+error_reporting(E_ALL);
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
+set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+    if (!(error_reporting() & $severity)) {
+        return false;
+    }
+    throw new ErrorException($message, 0, $severity, $file, $line);
+});
+
+set_exception_handler(static function (Throwable $e): void {
+    error_log(sprintf('[captive-portal] %s: %s em %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
+    if (!headers_sent()) {
+        Response::json(['status' => 'erro'], 500)->send();
+    }
+});
+
+$config = Config::load(getenv('CAPTIVE_CONFIG') ?: '/etc/captive-portal/config.php');
+
+date_default_timezone_set($config->get('app.timezone', 'America/Sao_Paulo'));
+
+$router = new Router();
+require dirname(__DIR__) . '/config/routes.php';
+
+return new App\Application($config, $router);
