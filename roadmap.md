@@ -126,19 +126,26 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação an
 
 ## Fase 3: cadastro de sites pela web
 
-- [ ] Assistente: escolher a controladora → **listar os sites pela API** → escolher o site
-- [ ] Configurar o site:
-  - [ ] logotipo (upload validado: tipo, tamanho, nome aleatório)
-  - [ ] cores e textos
-  - [ ] campos do formulário (quais aparecem e quais são obrigatórios)
-  - [ ] duração da liberação e limites de banda/volume
-  - [ ] página de destino após o login
-  - [ ] termos de uso com controle de versão
-- [ ] Prévia do portal antes de ativar
-- [ ] Testar a conexão com a controladora antes de salvar
-- [ ] Ativar/desativar o site sem apagar o histórico
-- [ ] Verificar se a configuração do portal externo da controladora (IP e site) pode ser aplicada pela API **[confirmar na 10.6.109]**
-- [ ] Testar se a controladora 10.6.109 aceita **domínio** no portal externo (antes não aceitava)
+- [x] Assistente: escolher a controladora → **listar os sites pela API** (com busca; os já cadastrados aparecem marcados) → configurar
+- [x] Ao criar, o site é confirmado na controladora (também testa a conexão) e nasce **inativo**
+- [x] Configurar o site:
+  - [x] logo: PNG, JPG ou WebP até 1 MB; a imagem é decodificada e regravada como PNG (máx. 512 px), fora do webroot, com nome aleatório; SVG e arquivos disfarçados são recusados
+  - [x] cor do botão por site, recusada se o texto branco ficar com contraste abaixo de 4,5:1; servida como CSS próprio (CSP sem estilo inline)
+  - [x] título e texto de boas-vindas
+  - [x] campos do formulário (quais aparecem e quais são obrigatórios)
+  - [x] duração da liberação (1 min a 30 dias) e limites de download, upload e volume
+  - [x] página de destino após o login (somente http/https)
+  - [x] termos de uso com controle de versão: a versão sobe só quando o texto muda; modelo padrão em `config/termos-padrao.txt`
+  - [x] cliente do site (define o código do helpdesk)
+- [x] Prévia do portal com a configuração salva (envio desativado, cor real do botão)
+- [x] Ativar/desativar o site sem apagar o histórico
+- [x] Diagnóstico da controladora na tela do site (somente leitura): portal de visitantes ativado, autenticação por portal externo e endereço apontando para este servidor
+- [x] A 10.6.109 expõe a configuração do portal pela API (`guest_access`: `portal_enabled`, `auth=custom`, `custom_ip`)
+- [ ] **Aplicar** a configuração do portal externo pela API, com confirmação (altera a rede do cliente: decidir antes)
+- [ ] Testar se a controladora 10.6.109 aceita **domínio** no portal externo (antes não aceitava; a API tem `portal_hostname`, a confirmar se vale para portal externo)
+- [ ] Revisar juridicamente o modelo de termos (`config/termos-padrao.txt`)
+- [ ] Ordem personalizada dos campos do formulário
+- [x] Testes: cor (normalização, contraste, CSS gerado), logo (nomes e travessia de diretório); ponta a ponta do assistente, validações, logo, termos, prévia, ativação e diagnóstico
 
 ## Fase 4: migração e piloto
 

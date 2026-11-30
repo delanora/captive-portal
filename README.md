@@ -38,6 +38,7 @@ deploy/            configurações versionadas de nginx, PHP-FPM e nftables
 | Banco local | MariaDB em `127.0.0.1`, schema `captive_portal` |
 | Helpdesk | `172.16.31.51`, tabela `embracloudhd.captive` (somente SELECT/INSERT) |
 | Cron | `/etc/cron.d/captive-portal` (reenvio ao helpdesk a cada 10 min) |
+| Logos dos sites | `/var/lib/captive-portal/logos` (regravados como PNG, servidos por `/guest/s/<site>/logo`) |
 | Cache de sessão UniFi | `/var/lib/captive-portal/unifi-session-*.bin` (cifrado) |
 
 Os arquivos em `deploy/` são a fonte das configurações do servidor. Ao alterá-los, copie para o
@@ -46,6 +47,8 @@ local indicado no cabeçalho de cada arquivo e valide (`nginx -t`, `php-fpm8.4 -
 ## Painel
 
 `http://172.16.31.172/admin` (somente rede interna `172.16.31.0/24`). O primeiro administrador é criado pela linha de comando (`admin:create`); os demais, pelo próprio painel.
+
+Novo site: Sites → Novo site → escolher na lista da controladora → configurar (nasce inativo) → conferir prévia e diagnóstico → ativar. Na controladora, o site precisa estar com portal externo apontando para o IP deste servidor.
 
 ## Fluxo de trabalho
 
