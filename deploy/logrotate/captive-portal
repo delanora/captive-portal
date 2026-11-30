@@ -1,0 +1,11 @@
+# Instalado em /etc/logrotate.d/captive-portal
+/var/log/captive-portal/*.log {
+    daily
+    rotate 30
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0640 captive adm
+    su captive adm
+}

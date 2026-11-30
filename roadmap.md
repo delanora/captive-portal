@@ -13,24 +13,33 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação an
 | IP público | Configurado só quando a aplicação estiver pronta. |
 | Painel | Primeiro só para a Embracore (`super_admin`). Acesso do cliente (`client_admin`) em fase posterior. |
 | Controladora | UniFi Network **10.6.109** em `45.4.112.19:11443`. |
-| Servidor | Container `captive-new` (Debian 12, PHP 8.2), código em `/var/www/captive-portal`. |
+| Servidor | Container `captive-new` (Debian 12 LXC, PHP 8.4 via sury, nginx), código em `/var/www/captive-portal`. |
 
 ## Fase 0: fundação
 
 - [x] Remover o esqueleto antigo de `/var/www` (backup em `/root/backup/`)
 - [x] Criar o repositório git do projeto
-- [ ] Definir a versão do PHP: o PHP 8.2 sai do suporte de segurança em 31/12/2026. Avaliar o PHP 8.4 (repositório sury) ou um container Debian 13
-- [ ] Instalar nginx e PHP-FPM (extensões: pdo_mysql, curl, mbstring, sodium, intl)
-- [ ] Definir a estrutura de pastas: apenas `public/` exposta na web; código, config e `vendor/` fora do webroot
-- [ ] Guardar a configuração em `/etc/captive-portal/config.php` (fora do repositório e do webroot, permissão 640)
-- [ ] Criar o schema novo no `172.16.31.51` e um usuário com acesso só a ele, liberado só a partir do IP do container
-- [ ] Escrever um mecanismo simples de migrations (arquivos SQL numerados + tabela de controle)
-- [ ] Endurecer o nginx: sem listagem de diretórios, bloqueio de dotfiles, cabeçalhos de segurança, limite de tamanho de requisição
-- [ ] Firewall: liberar 80 (e 443 no futuro) publicamente e restringir o SSH à rede interna
+- [x] Definir a versão do PHP: **8.4** pelo repositório sury (o 8.2 do Debian 12 sai do suporte em 31/12/2026; 8.2 removido)
+- [x] Atualizar o sistema e ajustar o fuso para `America/Sao_Paulo`
+- [x] Ativar o Nesting no CT do Proxmox (necessário para o PHP-FPM subir no LXC)
+- [x] Instalar nginx e PHP-FPM 8.4 (pdo_mysql, curl, mbstring, sodium, intl, opcache) e Composer (instalador com assinatura verificada)
+- [x] Estrutura de pastas: só `public/` exposta e só `public/index.php` executa PHP
+- [x] Configuração em `/etc/captive-portal/config.php` (root:captive, 640) com `app.key` gerada
+- [x] Pool PHP-FPM dedicado (usuário `captive` sem shell, `open_basedir`, funções de shell desativadas, sessões em `/var/lib/captive-portal`); pool padrão `www` desativado
+- [x] Endurecer o nginx: bloqueio de dotfiles e de qualquer `.php` além do front controller, cabeçalhos de segurança (CSP, nosniff, DENY), limite de requisições e de tamanho
+- [x] Firewall nftables: 80 público, SSH só de `172.16.31.0/24`, persistente no boot (443 e Zabbix comentados para depois)
 - [x] Criar o repositório remoto (Gitea `ssh://git@172.16.31.24:222/felipe/captive-portal.git`)
-- [ ] Definir o processo de deploy
-- [ ] Rotina de backup do schema e do código, com teste de restauração
-- [ ] Endpoint `/health` respondendo
+- [x] Processo de deploy: desenvolvimento em `/root/captive-portal-dev`, produção via `bin/deploy.sh` (fast-forward, lint, reload e checagem do `/health`)
+- [x] Rotação do log de erros PHP (`/etc/logrotate.d/captive-portal`, 30 dias)
+- [x] Endpoint `/health` respondendo (200 com config válida, 503 se a chave estiver inválida)
+- [x] Backup do código: Gitea
+- [ ] Backup do servidor e da configuração (inclui a `app.key`) pelo vzdump do Proxmox **[confirmar que o CT está no job de backup]**
+- [ ] Teste de restauração do backup do CT
+
+### Banco de dados (aguardando liberação: o servidor `172.16.31.51` não será acessado por enquanto)
+- [ ] Criar o schema novo e um usuário com acesso só a ele, liberado só a partir do IP do container (`172.16.31.172`)
+- [ ] Escrever um mecanismo simples de migrations (arquivos SQL numerados + tabela de controle)
+- [ ] Incluir o teste de conexão com o banco no `/health`
 
 ## Fase 1: núcleo seguro do portal (mesmas funções do atual)
 
