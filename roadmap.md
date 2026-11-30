@@ -120,8 +120,11 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação an
 
 ## Design
 
-- [x] Guia visual adotado (`docs/design.md`): tela branca, linhas de 1px, azul cívico só para ação, cores de estado, Inter, controles de 32px (44px no celular), tema escuro automático
-- [x] Painel e portal do visitante refeitos com os tokens do guia
+- [x] Primeiro guia visual (sóbrio, baseado no documento de referência enviado)
+- [x] Novo guia visual amigável, com base em referências comerciais (dashboards SaaS e splash pages de Wi-Fi): `docs/design.md`
+- [x] Painel: barra lateral com ícones, cartões com sombra suave, indicadores com ícone, conteúdo em largura total
+- [x] Painel: temas claro e escuro com alternador (Claro / Escuro / Sistema), escolha salva e entregue pelo servidor sem piscar
+- [x] Portal do visitante: visual acolhedor, somente tema claro (inclusive com o aparelho em modo escuro)
 - [ ] Hospedar as fontes Inter e IBM Plex Mono no próprio servidor (hoje: Inter se instalada, senão a fonte do sistema)
 
 ## Fase 3: cadastro de sites pela web
