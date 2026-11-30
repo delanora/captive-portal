@@ -79,25 +79,44 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação an
 - [x] Testes automatizados (`php tests/run.php`): CPF, telefone, e-mail, nome, MAC, URL, campos por site, criptografia, rotas; rodam em todo deploy
 - [x] Teste ponta a ponta via nginx no site `uatlihy6` com MAC fictício: CSRF, XSS escapado, validação, replay, limite de tentativas, liberação real na controladora conferida e removida
 - [x] Teste de gravação no helpdesk em transação desfeita (nenhuma linha mantida)
-- [ ] Apontar o portal externo do site `uatlihy6` na controladora para `172.16.31.172` e testar com **aparelho real**
+- [x] Teste com **aparelho real** (Android 16) no site `uatlihy6`: liberado com sucesso em 30/11/2026
 - [ ] Revisar o texto dos termos (LGPD): hoje o aceite único inclui "marketing por terceiros"; o consentimento para marketing deveria ser separado e opcional
 
 ## Fase 2: painel administrativo
 
-> Até haver HTTPS, o painel fica acessível **somente pela rede interna/VPN**.
+> Até haver HTTPS, o painel fica acessível **somente pela rede interna** (`172.16.31.0/24`), no nginx e na aplicação.
 
-- [ ] Login com senha em hash `argon2id`
-- [ ] 2FA (TOTP) para o `super_admin`
-- [ ] Bloqueio após várias tentativas erradas e log de logins
-- [ ] Sessão de administrador separada da sessão do portal, com expiração por inatividade
-- [ ] CSRF em todos os formulários e ações que alteram dados só via POST
-- [ ] Escape de toda saída HTML (função única de escape)
-- [ ] CRUD de clientes (tenants) vinculados ao código do helpdesk
-- [ ] CRUD de controladoras (URL, usuário, senha cifrada, teste de conexão)
-- [ ] Listagem de visitantes com filtros (cliente, site, período) e paginação
-- [ ] Exportação CSV
-- [ ] Log de auditoria (quem fez o quê e quando)
-- [ ] Gestão de administradores (criar, desativar, redefinir senha)
+### Acesso e segurança
+- [x] Login com senha em hash `argon2id` (rehash automático se o algoritmo mudar)
+- [x] Mesma mensagem e mesmo custo para e-mail inexistente e senha errada (não revela quem tem conta)
+- [x] Bloqueio da conta por 15 min após 5 senhas erradas e limite de 20 tentativas por IP a cada 15 min
+- [x] Política de senha: mínimo 12 caracteres, sem conter o e-mail, não repetitiva
+- [x] Sessão do painel separada da do portal (cookie `cp_adm` em `/admin`, `HttpOnly`, `SameSite=Strict`), ID regenerado no login
+- [x] Expiração por inatividade (30 min) e duração máxima (8 h)
+- [x] CSRF em todos os formulários; alterações e logout só via POST
+- [x] Escape de toda saída HTML pela função única `e()`; sem script/estilo inline (CSP)
+- [x] Redirecionamentos só para caminhos internos
+- [x] `/admin` restrito à rede interna no nginx e na aplicação (CIDR configurável em `admin.allowed_networks`)
+- [x] Primeiro administrador criado pela linha de comando com senha digitada sem eco (`admin:create`)
+- [ ] 2FA (TOTP) para o `super_admin` (adiado por decisão; fazer antes de expor o painel fora da rede interna)
+
+### Cadastros e consultas
+- [x] Clientes vinculados ao código do helpdesk; sites passam a pertencer a um cliente (migration 002)
+- [x] Desativar um cliente tira do ar o portal de todos os sites dele
+- [x] Controladoras: cadastro, edição (senha cifrada; em branco mantém a atual), busca do certificado para conferência do pin e teste de conexão
+- [x] Listagem de sites (somente leitura até a Fase 3)
+- [x] Visitantes com filtros (cliente, site, período, liberação, busca por nome/CPF/telefone/e-mail/MAC) e paginação
+- [x] Exportação CSV com os mesmos filtros, em fluxo (sem carregar tudo em memória), UTF-8 com BOM e proteção contra fórmulas
+- [x] Início com indicadores: acessos hoje e em 7 dias, falhas de liberação, pendências no helpdesk, acessos por site
+- [x] Administradores: criar (senha temporária exibida uma vez, troca obrigatória no 1º acesso), desativar, redefinir senha, desbloquear
+- [x] Troca da própria senha
+- [x] Auditoria de logins, falhas, bloqueios, cadastros, alterações, testes de conexão e exportações, com filtro por ação
+
+### Testes da Fase 2
+- [x] Testes automatizados: CIDR, política de senha, argon2id, CSV contra fórmulas, redirecionamento interno (16 no total)
+- [x] Teste ponta a ponta do painel via nginx: login, CSRF, XSS, CSV, criação de administrador, troca obrigatória, bloqueio, logout
+- [x] Corrigido durante os testes: o pool do PHP-FPM travava atributos do cookie e anulava o `SameSite`
+- [ ] Criar o primeiro administrador real (`php bin/console.php admin:create`, executado por você)
 
 ## Fase 3: cadastro de sites pela web
 

@@ -42,6 +42,10 @@ deploy/            configurações versionadas de nginx, PHP-FPM e nftables
 Os arquivos em `deploy/` são a fonte das configurações do servidor. Ao alterá-los, copie para o
 local indicado no cabeçalho de cada arquivo e valide (`nginx -t`, `php-fpm8.4 -t`, `nft -c -f`).
 
+## Painel
+
+`http://172.16.31.172/admin` (somente rede interna `172.16.31.0/24`). O primeiro administrador é criado pela linha de comando (`admin:create`); os demais, pelo próprio painel.
+
 ## Fluxo de trabalho
 
 1. Desenvolver em `/root/captive-portal-dev` e testar localmente:
@@ -60,6 +64,9 @@ php bin/console.php controller:test 1
 php bin/console.php site:add --controller=1 --unifi-site=<id> --nome=... --termos-arquivo=termos.txt [--helpdesk=<id_cliente>] [--minutos=360] [--redirect=https://...]
 php bin/console.php site:list
 php bin/console.php helpdesk:retry
+php bin/console.php admin:create --email=voce@embracore.com.br --nome="Seu Nome"
+php bin/console.php admin:list
+php bin/console.php admin:unlock <email>
 php tests/run.php
 ```
 
