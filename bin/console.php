@@ -11,14 +11,19 @@ declare(strict_types=1);
  *        (lê {"username": "...", "password": "..."} da entrada padrão, nunca da linha de comando)
  *   php bin/console.php controller:pin <url>
  *   php bin/console.php controller:test <id>
- *   php bin/console.php site:add --controller=<id> --unifi-site=<id> --nome=... [--helpdesk=<id_cliente>]
+ *   php bin/console.php site:add --controller=<id> --unifi-site=<id> --nome=... [--cliente=<id>]
  *        [--minutos=360] [--redirect=https://...] [--termos-arquivo=caminho]
  *   php bin/console.php site:list
  *   php bin/console.php helpdesk:retry
+ *   php bin/console.php admin:create --email=... --nome="..."   (pede a senha sem exibir)
+ *   php bin/console.php admin:list
+ *   php bin/console.php admin:unlock <email>
  */
 
+use App\Admin\AdminUserRepository;
 use App\Config;
 use App\Controllers\PortalController;
+use App\UniFi\TlsPin;
 use App\Database\Migrator;
 use App\Portal\FieldCatalog;
 use App\Services;
@@ -57,18 +62,46 @@ try {
             break;
 
         case 'controller:pin':
-            $url = $pos[0] ?? $fail('informe a URL');
-            $host = parse_url($url, PHP_URL_HOST);
-            $port = parse_url($url, PHP_URL_PORT) ?: 443;
-            $ctx = stream_context_create(['ssl' => ['capture_peer_cert' => true, 'verify_peer' => false, 'verify_peer_name' => false]]);
-            $s = @stream_socket_client("ssl://{$host}:{$port}", $errno, $errstr, 5, STREAM_CLIENT_CONNECT, $ctx)
-                ?: $fail("conexão falhou: {$errstr}");
-            $cert = stream_context_get_params($s)['options']['ssl']['peer_certificate'];
-            $pem = openssl_pkey_get_details(openssl_pkey_get_public($cert))['key'];
-            $der = base64_decode(preg_replace('/-----[^-]+-----|\s/', '', $pem));
-            $info = openssl_x509_parse($cert);
-            echo 'Certificado: CN=' . ($info['subject']['CN'] ?? '?') . ', válido até ' . date('d/m/Y', $info['validTo_time_t']) . "\n";
-            echo 'sha256//' . base64_encode(hash('sha256', $der, true)) . "\n";
+            $c = TlsPin::fetch($pos[0] ?? $fail('informe a URL'));
+            echo "Certificado: CN={$c['cn']}, emissor={$c['emissor']}, válido até {$c['valido_ate']}\n{$c['pin']}\n";
+            break;
+
+        case 'admin:create':
+            // Interativo: a senha é digitada sem eco e nunca aparece na linha de comando
+            $email = $args['email'] ?? $fail('--email obrigatório');
+            $nome = $args['nome'] ?? $fail('--nome obrigatório');
+            if (!Validators::email($email)) {
+                $fail('e-mail inválido');
+            }
+            $ler = static function (string $prompt): string {
+                fwrite(STDOUT, $prompt);
+                shell_exec('stty -echo 2>/dev/null');
+                $v = rtrim((string) fgets(STDIN), "\r\n");
+                shell_exec('stty echo 2>/dev/null');
+                fwrite(STDOUT, "\n");
+                return $v;
+            };
+            $s1 = $ler('Senha (mín. ' . AdminUserRepository::SENHA_MIN . ' caracteres): ');
+            $s2 = $ler('Repita a senha: ');
+            if ($s1 !== $s2) {
+                $fail('as senhas não conferem');
+            }
+            $id = $app->adminUsers()->create($nome, $email, $s1, false);
+            $app->audit()->log(null, $email, 'admin_criado_cli', "admin:{$id}");
+            echo "Administrador criado: id {$id}. Acesse /admin/login pela rede interna.\n";
+            break;
+
+        case 'admin:list':
+            foreach ($app->adminUsers()->all() as $u) {
+                printf("%3d  %-30s %-35s ativo=%d ultimo_login=%s\n", $u['id'], $u['nome'], $u['email'], $u['ativo'], $u['ultimo_login_em'] ?? '-');
+            }
+            break;
+
+        case 'admin:unlock':
+            $u = $app->adminUsers()->findByEmail($pos[0] ?? $fail('informe o e-mail')) ?? $fail('administrador não encontrado');
+            $app->adminUsers()->desbloquear((int) $u['id']);
+            $app->audit()->log(null, (string) $u['email'], 'admin_desbloqueado_cli', "admin:{$u['id']}");
+            echo "Desbloqueado.\n";
             break;
 
         case 'controller:add':
@@ -102,9 +135,9 @@ try {
             $redirect = isset($args['redirect']) ? (Validators::url($args['redirect']) ?? $fail('--redirect inválido')) : null;
             $id = $app->sites()->create([
                 'controller_id'      => (int) ($args['controller'] ?? $fail('--controller obrigatório')),
+                'client_id'          => isset($args['cliente']) ? (int) $args['cliente'] : null,
                 'unifi_site'         => $args['unifi-site'] ?? $fail('--unifi-site obrigatório'),
                 'nome'               => $args['nome'] ?? $fail('--nome obrigatório'),
-                'helpdesk_client_id' => isset($args['helpdesk']) ? (int) $args['helpdesk'] : null,
                 'duracao_minutos'    => (int) ($args['minutos'] ?? 360),
                 'redirect_url'       => $redirect,
                 'form_fields'        => FieldCatalog::DEFAULT,
@@ -115,8 +148,8 @@ try {
 
         case 'site:list':
             foreach ($app->sites()->all() as $s) {
-                printf("%3d  %-12s %-30s ativo=%d helpdesk=%s %d min\n", $s['id'], $s['unifi_site'], $s['nome'],
-                    $s['ativo'], $s['helpdesk_client_id'] ?? '-', $s['duracao_minutos']);
+                printf("%3d  %-12s %-30s ativo=%d cliente=%s helpdesk=%s %d min\n", $s['id'], $s['unifi_site'], $s['nome'],
+                    $s['ativo'], $s['cliente_nome'] ?? '-', $s['helpdesk_client_id'] ?? '-', $s['duracao_minutos']);
             }
             break;
 
@@ -140,7 +173,7 @@ try {
             break;
 
         default:
-            fwrite(STDERR, "Comandos: migrate, controller:add, controller:pin, controller:test, site:add, site:list, helpdesk:retry\n");
+            fwrite(STDERR, "Comandos: migrate, controller:add, controller:pin, controller:test, site:add, site:list, helpdesk:retry, admin:create, admin:list, admin:unlock\n");
             exit(1);
     }
 } catch (Throwable $e) {

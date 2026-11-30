@@ -43,6 +43,25 @@ final class ControllerRepository
         return (int) $this->pdo->lastInsertId();
     }
 
+    /** Senha vazia mantém a atual. */
+    public function update(int $id, string $nome, string $url, string $username, string $password, ?string $tlsPin): void
+    {
+        self::assertUrl($url);
+        self::assertPin($tlsPin);
+
+        $sql = 'UPDATE controllers SET nome = ?, url = ?, username = ?, tls_pin = ?';
+        $params = [$nome, rtrim($url, '/'), $username, $tlsPin ?: null];
+        if ($password !== '') {
+            $sql .= ', password_enc = ?';
+            $params[] = $this->crypto->encrypt($password);
+        }
+        $params[] = $id;
+        $this->pdo->prepare($sql . ' WHERE id = ?')->execute($params);
+
+        // Credenciais podem ter mudado: descarta a sessão em cache
+        @unlink(rtrim($this->cacheDir, '/') . "/unifi-session-{$id}.bin");
+    }
+
     public function client(int $id): Client
     {
         $c = $this->find($id) ?? throw new UniFiException("Controladora {$id} não cadastrada");

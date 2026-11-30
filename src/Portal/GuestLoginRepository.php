@@ -61,10 +61,12 @@ final class GuestLoginRepository
     public function pendingHelpdesk(int $maxTentativas, int $limit = 200): array
     {
         $stmt = $this->pdo->prepare(
-            "SELECT g.id, g.mac, g.dados, g.created_at, s.helpdesk_client_id
-               FROM guest_logins g JOIN sites s ON s.id = g.site_id
+            "SELECT g.id, g.mac, g.dados, g.created_at, c.helpdesk_client_id
+               FROM guest_logins g
+               JOIN sites s ON s.id = g.site_id
+               JOIN clients c ON c.id = s.client_id
               WHERE g.unifi_ok = 1 AND g.helpdesk_status IN ('pendente', 'erro')
-                AND g.helpdesk_tentativas < ? AND s.helpdesk_client_id IS NOT NULL
+                AND g.helpdesk_tentativas < ? AND c.helpdesk_client_id IS NOT NULL
               ORDER BY g.id LIMIT " . (int) $limit
         );
         $stmt->execute([$maxTentativas]);

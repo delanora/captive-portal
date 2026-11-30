@@ -13,6 +13,11 @@ return [
         'key'      => '',
     ],
 
+    'admin' => [
+        // Redes que podem acessar /admin (o nginx também restringe)
+        'allowed_networks' => ['172.16.31.0/24', '127.0.0.1/32'],
+    ],
+
     'database' => [
         'host'     => '',
         'port'     => 3306,

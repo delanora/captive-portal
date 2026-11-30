@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Admin\AdminUserRepository;
+use App\Admin\AuditLog;
+use App\Admin\ClientRepository;
+use App\Admin\VisitorQuery;
 use App\Database\Database;
 use App\Portal\GuestLoginRepository;
 use App\Portal\HelpdeskExporter;
@@ -57,6 +61,27 @@ final class Services
     public function helpdesk(): HelpdeskExporter
     {
         return new HelpdeskExporter($this->db()->helpdesk(), $this->db()->helpdeskTable());
+    }
+
+    public function adminUsers(): AdminUserRepository
+    {
+        return new AdminUserRepository($this->db()->local());
+    }
+
+    public function clients(): ClientRepository
+    {
+        return new ClientRepository($this->db()->local());
+    }
+
+    public function audit(): AuditLog
+    {
+        return new AuditLog($this->db()->local());
+    }
+
+    /** @param array<string, string> $filtros */
+    public function visitors(array $filtros): VisitorQuery
+    {
+        return new VisitorQuery($this->db()->local(), $filtros);
     }
 
     public function stateDir(): string

@@ -29,6 +29,31 @@ final class Response
         return new self($html, $status, ['Content-Type' => 'text/html; charset=utf-8']);
     }
 
+    /** Redireciona somente para caminhos internos (evita open redirect). */
+    public static function redirect(string $path): self
+    {
+        if (!str_starts_with($path, '/') || str_starts_with($path, '//')) {
+            $path = '/';
+        }
+        return new self('', 303, ['Location' => $path]);
+    }
+
+    /**
+     * Resposta enviada em partes (ex.: CSV grande), sem montar tudo em memória.
+     *
+     * @param callable(): void $writer escreve diretamente na saída
+     * @param array<string, string> $headers
+     */
+    public static function stream(callable $writer, array $headers): self
+    {
+        $r = new self('', 200, $headers);
+        $r->writer = $writer;
+        return $r;
+    }
+
+    /** @var (callable(): void)|null */
+    private $writer = null;
+
     public function withHeader(string $name, string $value): self
     {
         $clone = clone $this;
@@ -42,6 +67,10 @@ final class Response
         header('Cache-Control: no-store');
         foreach ($this->headers as $name => $value) {
             header("{$name}: {$value}");
+        }
+        if ($this->writer !== null) {
+            ($this->writer)();
+            return;
         }
         echo $this->body;
     }

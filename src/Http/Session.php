@@ -11,7 +11,10 @@ final class Session
 {
     private const CSRF_KEY = '_csrf';
 
-    public static function start(): void
+    /**
+     * Portal: cp_sess em "/" com SameSite=Lax. Painel: cp_adm em "/admin" com SameSite=Strict.
+     */
+    public static function start(string $name = 'cp_sess', string $path = '/', string $sameSite = 'Lax'): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
@@ -19,15 +22,42 @@ final class Session
 
         $https = (($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off');
 
-        session_name('cp_sess');
+        session_name($name);
         session_set_cookie_params([
             'lifetime' => 0,
-            'path'     => '/',
+            'path'     => $path,
             'secure'   => $https,
             'httponly' => true,
-            'samesite' => 'Lax',
+            'samesite' => $sameSite,
         ]);
         session_start();
+    }
+
+    public static function destroy(): void
+    {
+        $_SESSION = [];
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            $p = session_get_cookie_params();
+            setcookie(session_name(), '', [
+                'expires' => time() - 3600, 'path' => $p['path'], 'secure' => $p['secure'],
+                'httponly' => true, 'samesite' => $p['samesite'],
+            ]);
+            session_destroy();
+        }
+    }
+
+    /** Mensagem exibida uma única vez na próxima página. */
+    public static function flash(string $tipo, string $msg): void
+    {
+        $_SESSION['_flash'][] = ['tipo' => $tipo, 'msg' => $msg];
+    }
+
+    /** @return list<array{tipo: string, msg: string}> */
+    public static function takeFlash(): array
+    {
+        $f = $_SESSION['_flash'] ?? [];
+        unset($_SESSION['_flash']);
+        return is_array($f) ? $f : [];
     }
 
     public static function regenerate(): void
