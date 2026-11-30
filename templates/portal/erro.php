@@ -3,7 +3,7 @@
 /** @var string $mensagem */
 /** @var array<string, mixed>|null $site */
 ?>
-<div class="mensagem falha" role="alert">
+<div class="mensagem" role="alert">
     <h2><?= e($titulo) ?></h2>
     <p><?= e($mensagem) ?></p>
     <?php if (!empty($voltar) && $site): ?>

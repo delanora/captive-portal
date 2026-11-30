@@ -5,6 +5,7 @@ com painel administrativo para cadastrar clientes e sites pela web.
 
 - PHP 8.4 puro (sem framework), nginx + PHP-FPM, MySQL
 - Planejamento e acompanhamento: [roadmap.md](roadmap.md)
+- Guia visual (cores, tipografia, componentes): [docs/design.md](docs/design.md)
 
 ## Estrutura
 

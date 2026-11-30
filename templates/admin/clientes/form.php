@@ -12,19 +12,19 @@ $novo = $cliente['id'] === null;
     <label for="nome">Nome</label>
     <input id="nome" name="nome" maxlength="150" value="<?= e($cliente['nome']) ?>" required>
 
-    <label for="helpdesk">Código do cliente no helpdesk</label>
+    <label for="helpdesk">Código no helpdesk <span class="suave">(opcional)</span></label>
     <input id="helpdesk" name="helpdesk_client_id" inputmode="numeric" value="<?= e($cliente['helpdesk_client_id'] ?? '') ?>">
-    <p class="ajuda">Os visitantes dos sites deste cliente são gravados no helpdesk com este código. Deixe em branco para não exportar.</p>
+    <p class="ajuda">Em branco, os visitantes não são gravados no helpdesk.</p>
 
     <?php if (!$novo): ?>
-        <label class="checkbox"><input type="checkbox" name="ativo" value="1"<?= (int) $cliente['ativo'] ? ' checked' : '' ?>> Cliente ativo</label>
-        <p class="ajuda">Desativar o cliente tira do ar o portal de todos os sites dele.</p>
+        <label class="checkbox"><input type="checkbox" name="ativo" value="1"<?= (int) $cliente['ativo'] ? ' checked' : '' ?>> Ativo</label>
+        <p class="ajuda">Inativo tira do ar o portal de todos os sites do cliente.</p>
     <?php else: ?>
         <input type="hidden" name="ativo" value="1">
     <?php endif; ?>
 
     <div class="botoes">
         <button type="submit" class="botao">Salvar</button>
-        <a href="/admin/clientes">Cancelar</a>
+        <a class="botao-fantasma" href="/admin/clientes">Cancelar</a>
     </div>
 </form>

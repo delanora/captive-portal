@@ -19,7 +19,7 @@ $tituloPagina = $site['titulo'] ?? 'Wi-Fi';
 <body>
     <main class="card">
         <header class="cabecalho">
-            <img class="logo" src="/assets/logo.png" alt="" width="96" height="96">
+            <img class="logo" src="/assets/logo.png" alt="" width="72" height="72">
             <h1><?= e($tituloPagina) ?></h1>
         </header>
         <?= $content ?>

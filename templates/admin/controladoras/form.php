@@ -10,8 +10,8 @@ $novo = $c['id'] === null;
 <?php if ($erro): ?><div class="aviso aviso-erro" role="alert"><?= e($erro) ?></div><?php endif; ?>
 <?php if ($certificado): ?>
     <div class="aviso aviso-aviso">
-        Certificado apresentado: <strong><?= e($certificado['cn']) ?></strong>, emitido por <?= e($certificado['emissor']) ?>,
-        válido até <?= e($certificado['valido_ate']) ?>. Confira se é mesmo a sua controladora antes de salvar.
+        Confira antes de salvar: certificado <strong><?= e($certificado['cn']) ?></strong>, emitido por <?= e($certificado['emissor']) ?>,
+        válido até <?= e($certificado['valido_ate']) ?>.
     </div>
 <?php endif; ?>
 <form method="post" action="/admin/controladoras<?= $novo ? '' : '/' . e($c['id']) ?>" class="formulario" autocomplete="off">
@@ -26,19 +26,18 @@ $novo = $c['id'] === null;
     <label for="username">Usuário</label>
     <input id="username" name="username" maxlength="100" value="<?= e($c['username']) ?>" required>
 
-    <label for="password">Senha</label>
+    <label for="password">Senha<?= $novo ? '' : ' <span class="suave">(em branco mantém a atual)</span>' ?></label>
     <input id="password" name="password" type="password" autocomplete="new-password"<?= $novo ? ' required' : '' ?>>
-    <?php if (!$novo): ?><p class="ajuda">Deixe em branco para manter a senha atual. A senha é guardada cifrada.</p><?php endif; ?>
 
-    <label for="tls_pin">Pin do certificado</label>
+    <label for="tls_pin">Pin do certificado <span class="suave">(opcional)</span></label>
     <div class="linha">
-        <input id="tls_pin" name="tls_pin" maxlength="100" value="<?= e($c['tls_pin'] ?? '') ?>" placeholder="sha256//...">
+        <input id="tls_pin" name="tls_pin" class="mono" maxlength="100" value="<?= e($c['tls_pin'] ?? '') ?>" placeholder="sha256//...">
         <button type="submit" name="acao" value="buscar_pin" class="botao-secundario" formnovalidate>Buscar certificado</button>
     </div>
-    <p class="ajuda">Para controladoras com certificado autoassinado. Em branco, exige certificado válido de autoridade certificadora.</p>
+    <p class="ajuda">Para certificado autoassinado. Em branco, exige certificado de autoridade certificadora.</p>
 
     <div class="botoes">
         <button type="submit" name="acao" value="salvar" class="botao">Salvar</button>
-        <a href="/admin/controladoras">Cancelar</a>
+        <a class="botao-fantasma" href="/admin/controladoras">Cancelar</a>
     </div>
 </form>

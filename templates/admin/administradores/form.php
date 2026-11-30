@@ -15,7 +15,7 @@ $novo = $admin['id'] === null;
     <label for="email">E-mail</label>
     <?php if ($novo): ?>
         <input id="email" name="email" type="email" maxlength="190" value="<?= e($admin['email']) ?>" required>
-        <p class="ajuda">Uma senha temporária será gerada e exibida uma única vez após salvar.</p>
+        <p class="ajuda">Uma senha temporária é gerada ao salvar.</p>
         <input type="hidden" name="ativo" value="1">
     <?php else: ?>
         <input id="email" value="<?= e($admin['email']) ?>" disabled>
@@ -24,6 +24,6 @@ $novo = $admin['id'] === null;
 
     <div class="botoes">
         <button type="submit" class="botao">Salvar</button>
-        <a href="/admin/administradores">Cancelar</a>
+        <a class="botao-fantasma" href="/admin/administradores">Cancelar</a>
     </div>
 </form>

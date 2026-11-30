@@ -64,7 +64,7 @@ final class AdministradoresController extends AdminController
             $temporaria = self::senhaTemporaria();
             $novo = $repo->create($a['nome'], $a['email'], $temporaria, true);
             $this->audit('admin_criado', "admin:{$novo}", ['email' => $a['email']]);
-            Session::flash('senha', "Senha temporária de {$a['email']}: {$temporaria}");
+            Session::flash('senha', "Senha temporária de {$a['email']}: {$temporaria} (exibida uma única vez; troca obrigatória no primeiro acesso)");
             return Response::redirect('/admin/administradores');
         }
 
@@ -90,7 +90,7 @@ final class AdministradoresController extends AdminController
         $temporaria = self::senhaTemporaria();
         $this->app->adminUsers()->setSenha((int) $id, $temporaria, true);
         $this->audit('admin_senha_redefinida', "admin:{$id}");
-        Session::flash('senha', "Nova senha temporária de {$a['email']}: {$temporaria}");
+        Session::flash('senha', "Nova senha temporária de {$a['email']}: {$temporaria} (exibida uma única vez; troca obrigatória no primeiro acesso)");
         return Response::redirect('/admin/administradores');
     }
 

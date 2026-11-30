@@ -3,8 +3,8 @@
 /** @var string $email */
 ?>
 <section class="caixa-login">
-    <img src="/assets/logo.png" alt="" width="72" height="72">
-    <h1>Painel do Portal Cativo</h1>
+    <img class="logo" src="/assets/logo.png" alt="" width="40" height="40">
+    <h1>Painel do portal cativo</h1>
     <?php if (!empty($erro)): ?>
         <div class="aviso aviso-erro" role="alert"><?= e($erro) ?></div>
     <?php endif; ?>

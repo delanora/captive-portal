@@ -15,13 +15,13 @@
 
     <label for="nova">Nova senha</label>
     <input id="nova" name="nova" type="password" autocomplete="new-password" minlength="12" required>
-    <p class="ajuda">Mínimo de 12 caracteres. Uma frase com algumas palavras é mais fácil de lembrar e mais segura.</p>
+    <p class="ajuda">Mínimo de 12 caracteres.</p>
 
     <label for="confirmacao">Repita a nova senha</label>
     <input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" minlength="12" required>
 
     <div class="botoes">
         <button type="submit" class="botao">Salvar</button>
-        <?php if (!$obrigatoria): ?><a href="/admin">Cancelar</a><?php endif; ?>
+        <?php if (!$obrigatoria): ?><a class="botao-fantasma" href="/admin">Cancelar</a><?php endif; ?>
     </div>
 </form>

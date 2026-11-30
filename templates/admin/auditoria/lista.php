@@ -18,22 +18,22 @@
     </label>
     <button type="submit" class="botao">Filtrar</button>
 </form>
-<div class="tabela-rolagem">
-<table>
-    <thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Alvo</th><th>Detalhes</th><th>IP</th></tr></thead>
-    <tbody>
-    <?php foreach ($resultado['itens'] as $l): ?>
-        <tr>
-            <td><?= e(date('d/m/Y H:i:s', strtotime((string) $l['created_at']))) ?></td>
-            <td><?= e($l['admin_nome'] ?? $l['email'] ?? '—') ?></td>
-            <td><code><?= e($l['acao']) ?></code></td>
-            <td><?= e($l['alvo'] ?? '') ?></td>
-            <td class="detalhes"><?= e($l['detalhes'] ?? '') ?></td>
-            <td><?= e($l['ip'] ?? '') ?></td>
-        </tr>
-    <?php endforeach; ?>
-    <?php if (!$resultado['itens']): ?><tr><td colspan="6" class="vazio">Nenhum registro.</td></tr><?php endif; ?>
-    </tbody>
-</table>
+<div class="tabela">
+    <table>
+        <thead><tr><th>Data</th><th>Quem</th><th>Ação</th><th>Alvo</th><th>Detalhes</th><th>IP</th></tr></thead>
+        <tbody>
+        <?php foreach ($resultado['itens'] as $l): ?>
+            <tr>
+                <td class="mono"><?= e(date('d/m/Y H:i:s', strtotime((string) $l['created_at']))) ?></td>
+                <td><?= e($l['admin_nome'] ?? $l['email'] ?? '—') ?></td>
+                <td class="mono"><?= e($l['acao']) ?></td>
+                <td class="mono"><?= e($l['alvo'] ?? '') ?></td>
+                <td class="detalhes"><?= e($l['detalhes'] ?? '') ?></td>
+                <td class="mono"><?= e($l['ip'] ?? '') ?></td>
+            </tr>
+        <?php endforeach; ?>
+        <?php if (!$resultado['itens']): ?><tr><td colspan="6" class="vazio">Nenhum registro.</td></tr><?php endif; ?>
+        </tbody>
+    </table>
 </div>
 <?php $total = $resultado['total']; $base = '/admin/auditoria'; require __DIR__ . '/../_paginacao.php'; ?>

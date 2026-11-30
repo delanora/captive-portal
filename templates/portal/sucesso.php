@@ -1,7 +1,7 @@
 <?php
 /** @var ?string $redirect */
 ?>
-<div class="mensagem sucesso">
+<div class="mensagem">
     <h2>Conexão liberada</h2>
     <p>Obrigado pela visita! Em alguns segundos sua internet estará disponível.</p>
     <?php if (!empty($redirect)): ?>

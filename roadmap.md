@@ -118,6 +118,12 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação an
 - [x] Corrigido durante os testes: o pool do PHP-FPM travava atributos do cookie e anulava o `SameSite`
 - [ ] Criar o primeiro administrador real (`php bin/console.php admin:create`, executado por você)
 
+## Design
+
+- [x] Guia visual adotado (`docs/design.md`): tela branca, linhas de 1px, azul cívico só para ação, cores de estado, Inter, controles de 32px (44px no celular), tema escuro automático
+- [x] Painel e portal do visitante refeitos com os tokens do guia
+- [ ] Hospedar as fontes Inter e IBM Plex Mono no próprio servidor (hoje: Inter se instalada, senão a fonte do sistema)
+
 ## Fase 3: cadastro de sites pela web
 
 - [ ] Assistente: escolher a controladora → **listar os sites pela API** → escolher o site

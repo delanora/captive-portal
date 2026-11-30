@@ -20,14 +20,14 @@ $itens = [
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>Painel | Portal Cativo Embracore</title>
+    <title>Painel | Portal cativo Embracore</title>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="stylesheet" href="/assets/admin.css">
 </head>
 <body>
 <?php if ($usuario): ?>
     <header class="topo">
-        <a class="marca" href="/admin">Portal Cativo</a>
+        <a class="marca" href="/admin"><img src="/assets/logo.png" alt="" width="24" height="24">Portal cativo</a>
         <nav class="menu" aria-label="Menu principal">
             <?php foreach ($itens as $chave => [$href, $rotulo]): ?>
                 <a href="<?= e($href) ?>"<?= $menu === $chave ? ' class="ativo" aria-current="page"' : '' ?>><?= e($rotulo) ?></a>
