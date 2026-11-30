@@ -7,10 +7,12 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação an
 
 | Tema | Decisão |
 |---|---|
-| Linguagem | PHP puro, **sem framework**. Composer só para bibliotecas pontuais (ex.: cliente UniFi). |
-| Banco | Servidor MySQL atual (`172.16.31.51`), em **schema novo e dedicado**, com usuário próprio e permissões mínimas. |
+| Linguagem | PHP puro, **sem framework** e sem dependências externas em produção (Composer só para o autoload). |
+| Banco | **MariaDB local** no captive-new para os dados do sistema. O servidor `172.16.31.51` (helpdesk) só recebe INSERT na tabela `embracloudhd.captive`, sem alteração de estrutura. |
 | Endereço do portal | Primeiro por **IP** (`http://<IP>/guest/s/<site>/`). HTTPS com domínio será testado depois na controladora. |
 | IP público | Configurado só quando a aplicação estiver pronta. |
+| Autenticação UniFi | Por enquanto o usuário `embracore` (administrador total). Conta dedicada e troca de senha pendentes. |
+| Site de laboratório | `uatlihy6` (embracore-testes) na controladora. |
 | Painel | Primeiro só para a Embracore (`super_admin`). Acesso do cliente (`client_admin`) em fase posterior. |
 | Controladora | UniFi Network **10.6.109** em `45.4.112.19:11443`. |
 | Servidor | Container `captive-new` (Debian 12 LXC, PHP 8.4 via sury, nginx), código em `/var/www/captive-portal`. |
@@ -36,38 +38,49 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação an
 - [ ] Backup do servidor e da configuração (inclui a `app.key`) pelo vzdump do Proxmox **[confirmar que o CT está no job de backup]**
 - [ ] Teste de restauração do backup do CT
 
-### Banco de dados (aguardando liberação: o servidor `172.16.31.51` não será acessado por enquanto)
-- [ ] Criar o schema novo e um usuário com acesso só a ele, liberado só a partir do IP do container (`172.16.31.172`)
-- [ ] Escrever um mecanismo simples de migrations (arquivos SQL numerados + tabela de controle)
-- [ ] Incluir o teste de conexão com o banco no `/health`
-
 ## Fase 1: núcleo seguro do portal (mesmas funções do atual)
 
+### Dados
+- [x] Banco local MariaDB no captive-new (só `127.0.0.1`, memória ajustada para 1 GB) com o schema `captive_portal` e usuário próprio
+- [x] Migrations em `database/migrations`, aplicadas pelo `bin/console.php migrate` e pelo deploy
+- [x] Integração com o helpdesk (`172.16.31.51`, tabela `embracloudhd.captive`) **sem alterar a estrutura**: o usuário `captive` só tem SELECT/INSERT
+- [x] Regra de gravação no helpdesk: 1 linha por pessoa por cliente (CPF; sem CPF, telefone; sem telefone, e-mail)
+- [x] Falha no helpdesk não bloqueia o visitante: fica pendente e o cron reenvia a cada 10 min (`helpdesk:retry`)
+
 ### Integração com a UniFi
-- [ ] Testar se a biblioteca `art-of-wifi/unifi-api-client` funciona com a controladora 10.6.109 (login, `authorize_guest`, `list_sites`)
-- [ ] Criar na controladora uma **conta dedicada** com o menor privilégio que ainda permita liberar visitantes (papel Hotspot/Operador **[confirmar]**)
-- [ ] Trocar a senha da conta `embracore`, que ficou exposta no servidor antigo
-- [ ] Verificar o certificado TLS da controladora (sem `verify=false`) ou fixar o certificado dela
-- [ ] Guardar as credenciais da controladora cifradas (libsodium), com a chave fora do banco
+- [x] Controladora identificada como **UniFi OS** (rotas `/api/auth` e `/proxy/network`); cliente próprio em vez da biblioteca `art-of-wifi`
+- [x] Certificado autoassinado aceito **somente pelo pin da chave pública** (`sha256//AX0F…`); pin errado ou ausente derruba a conexão
+- [x] Senha da controladora cifrada (libsodium) no banco local, com a chave em `/etc/captive-portal`
+- [x] Sessão da controladora reaproveitada em cache cifrado (sem login a cada visitante; evita o limite de logins da UniFi OS)
+- [ ] Criar na controladora uma **conta dedicada** com o menor privilégio que ainda permita liberar visitantes (hoje usa `embracore`, que é administrador total de 121 sites)
+- [ ] Trocar a senha da conta `embracore`, que ficou exposta no servidor antigo (no novo sistema: cadastrar a nova senha na controladora id 1)
+- [ ] Antes de liberar, conferir na controladora se o MAC está de fato conectado ao site (impede liberar MACs arbitrários)
+- [ ] Avaliar a Integration API oficial (chave de API) da 10.6.109 como alternativa ao login por usuário
 
 ### Fluxo do visitante
-- [ ] Rota `GET /guest/s/{site}/`, compatível com o redirecionamento atual da UniFi
-- [ ] Validar os parâmetros da UniFi (`id` = MAC do cliente, `ap` = MAC do AP, `ssid`, `url`) e guardá-los na sessão do servidor
-- [ ] Rejeitar sites inexistentes ou inativos com uma página amigável
-- [ ] Formulário com token CSRF
-- [ ] Validação no servidor: nome, CPF (dígito verificador), telefone e e-mail, conforme os campos ativos no site
-- [ ] Bloquear CPFs inválidos conhecidos (ex.: `000.000.000-00`)
-- [ ] Limitar tentativas por MAC e por IP
-- [ ] Liberar o visitante **só depois** da validação, conferindo o retorno da controladora
-- [ ] Mostrar o erro ao visitante de forma clara quando a liberação falhar, e registrar no log
-- [ ] Gravar cada acesso (site, dados, MAC, AP, data/hora, resultado da liberação)
-- [ ] Registrar o aceite dos termos: versão dos termos e data/hora
-- [ ] Redirecionar para a página de destino configurada no site
-- [ ] Cookies de sessão com `HttpOnly`, `SameSite`, regeneração de ID e expiração curta
+- [x] Rota `GET /guest/s/{site}/`, compatível com o redirecionamento atual da UniFi
+- [x] Validar os parâmetros da UniFi (`id`, `ap`, `ssid`) e guardá-los só na sessão do servidor (o POST nunca define MAC)
+- [x] Rejeitar sites inexistentes ou inativos com uma página amigável
+- [x] Formulário com token CSRF (rejeita token ausente e de outra sessão)
+- [x] Campos do formulário **configuráveis por site** (`sites.form_fields`), com catálogo controlado no código: nome, CPF, telefone, e-mail
+- [x] Validação no servidor: nome, CPF (dígito verificador), telefone com DDD e e-mail
+- [x] Bloquear CPFs inválidos conhecidos (ex.: `000.000.000-00`)
+- [x] Limitar tentativas: 5 por MAC e 60 por IP a cada 10 min
+- [x] Liberar o visitante **só depois** da validação, conferindo o retorno da controladora
+- [x] Mostrar o erro ao visitante de forma clara quando a liberação falhar, e registrar no log
+- [x] Gravar cada acesso (site, dados, MAC, AP, SSID, IP, data/hora, resultado da liberação e do helpdesk)
+- [x] Registrar o aceite dos termos: versão dos termos e data/hora
+- [x] Redirecionar para a página de destino configurada no site
+- [x] Cookies de sessão `HttpOnly` e `SameSite=Lax`, ID regenerado após o login, contexto do portal expira em 30 min
+- [x] Sem script/estilo inline (compatível com a CSP do nginx); máscaras de CPF/telefone em JS próprio
+- [x] Cadastro provisório de controladora e site pela linha de comando (`bin/console.php`) até o painel
 
 ### Testes da Fase 1
-- [ ] Testes automatizados de validação (CPF, MAC, telefone)
-- [ ] Teste completo em um site de laboratório na controladora
+- [x] Testes automatizados (`php tests/run.php`): CPF, telefone, e-mail, nome, MAC, URL, campos por site, criptografia, rotas; rodam em todo deploy
+- [x] Teste ponta a ponta via nginx no site `uatlihy6` com MAC fictício: CSRF, XSS escapado, validação, replay, limite de tentativas, liberação real na controladora conferida e removida
+- [x] Teste de gravação no helpdesk em transação desfeita (nenhuma linha mantida)
+- [ ] Apontar o portal externo do site `uatlihy6` na controladora para `172.16.31.172` e testar com **aparelho real**
+- [ ] Revisar o texto dos termos (LGPD): hoje o aceite único inclui "marketing por terceiros"; o consentimento para marketing deveria ser separado e opcional
 
 ## Fase 2: painel administrativo
 
