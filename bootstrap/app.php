@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Config;
 use App\Http\Response;
 use App\Http\Router;
+use App\Services;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -23,7 +24,10 @@ set_error_handler(static function (int $severity, string $message, string $file,
 set_exception_handler(static function (Throwable $e): void {
     error_log(sprintf('[captive-portal] %s: %s em %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
     if (!headers_sent()) {
-        Response::json(['status' => 'erro'], 500)->send();
+        Response::html(
+            '<!doctype html><meta charset="utf-8"><title>Erro</title><p>Ocorreu um erro inesperado. Tente novamente em instantes.</p>',
+            500,
+        )->send();
     }
 });
 
@@ -31,7 +35,9 @@ $config = Config::load(getenv('CAPTIVE_CONFIG') ?: '/etc/captive-portal/config.p
 
 date_default_timezone_set($config->get('app.timezone', 'America/Sao_Paulo'));
 
+$services = new Services($config);
+
 $router = new Router();
 require dirname(__DIR__) . '/config/routes.php';
 
-return new App\Application($config, $router);
+return new App\Application($services, $router);

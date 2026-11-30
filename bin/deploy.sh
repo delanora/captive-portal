@@ -5,8 +5,8 @@
 # 1. Recusa se houver alteração local não commitada (produção não se edita à mão)
 # 2. Atualiza para origin/main somente se for fast-forward
 # 3. Instala dependências sem pacotes de desenvolvimento
-# 4. Valida a sintaxe de todo o PHP e a configuração do nginx/PHP-FPM
-# 5. Recarrega PHP-FPM (limpa o opcache) e confere o /health
+# 4. Valida a sintaxe de todo o PHP, roda os testes e aplica migrations pendentes
+# 5. Valida nginx/PHP-FPM, recarrega (limpa o opcache) e confere o /health
 
 set -euo pipefail
 
@@ -30,7 +30,13 @@ after=$(git rev-parse --short HEAD)
 COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --no-progress --quiet --optimize-autoloader
 
 echo "Validando sintaxe PHP..."
-find src bootstrap config public -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
+find src bootstrap config public templates bin tests -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
+
+echo "Rodando testes..."
+php tests/run.php
+
+echo "Aplicando migrations..."
+php bin/console.php migrate
 
 nginx -t -q
 php-fpm8.4 -t 2>/dev/null

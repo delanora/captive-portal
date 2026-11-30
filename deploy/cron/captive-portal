@@ -1,0 +1,5 @@
+# Instalado em /etc/cron.d/captive-portal
+# Reenvia ao helpdesk os acessos que falharam na exportação e limpa contadores de tentativas vencidos.
+SHELL=/bin/sh
+PATH=/usr/local/bin:/usr/bin:/bin
+*/10 * * * * captive php /var/www/captive-portal/bin/console.php helpdesk:retry >/dev/null 2>>/var/log/captive-portal/cron.log

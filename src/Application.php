@@ -10,7 +10,7 @@ use App\Http\Router;
 final class Application
 {
     public function __construct(
-        private readonly Config $config,
+        private readonly Services $services,
         private readonly Router $router,
     ) {
     }
@@ -30,7 +30,7 @@ final class Application
                 ->withHeader('Allow', implode(', ', $match['allowed'])),
             default => (function () use ($match): Response {
                 [$class, $action] = $match['handler'];
-                return (new $class($this->config))->$action(...$match['params']);
+                return (new $class($this->services))->$action(...$match['params']);
             })(),
         };
 
