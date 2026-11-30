@@ -55,6 +55,7 @@
         --info-texto: #A9C8EE;   --info-fundo: #132338;   --info-borda: #2C4B72;
     }
     a, .link { color: #6096D0; }
+    .marca img, .caixa-login .logo { background: #FFFFFF; border-radius: 4px; padding: 2px; }
 }
 
 * { box-sizing: border-box; }

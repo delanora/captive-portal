@@ -39,6 +39,8 @@
         --ok-texto: #9AD9B5;     --ok-fundo: #12291D;     --ok-borda: #2D5C42;
     }
     a { color: #6096D0; }
+    /* Logos de clientes costumam ser pensados para fundo claro: placa branca no tema escuro */
+    .logo { background: #FFFFFF; border-radius: 4px; padding: 6px; }
 }
 
 * { box-sizing: border-box; }
