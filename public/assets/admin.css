@@ -305,9 +305,9 @@ td.quebra { white-space: normal; }
     }
     .marca { padding: 4px; }
     .marca span { display: none; }
-    .menu { display: flex; flex: 1; overflow-x: auto; gap: 4px; }
-    .menu a { height: 44px; white-space: nowrap; }
-    .menu-rodape { margin: 0; padding: 0; border: 0; display: flex; align-items: center; }
+    .menu { order: 3; flex: 1 0 100%; display: flex; overflow-x: auto; gap: 4px; padding-bottom: 2px; }
+    .menu a { height: 40px; white-space: nowrap; flex: none; }
+    .menu-rodape { margin: 0 0 0 auto; padding: 0; border: 0; display: flex; align-items: center; gap: 4px; }
     .conta-nome, .menu-sair span { display: none; }
     .seletor-tema { width: 120px; }
     .conteudo { padding: 24px 16px 48px; }
