@@ -15,7 +15,7 @@ $base = '/guest/s/' . rawurlencode((string) $site['unifi_site']);
     <p class="alerta" role="alert">Confira os campos destacados.</p>
 <?php endif; ?>
 
-<form method="post" action="<?= e($base) ?>/conectar" novalidate>
+<form method="post" action="<?= empty($previa) ? e($base) . '/conectar' : '#' ?>" novalidate>
     <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
 
     <?php foreach ($site['campos'] as $campo):
@@ -55,5 +55,9 @@ $base = '/guest/s/' . rawurlencode((string) $site['unifi_site']);
         <?php endif; ?>
     </div>
 
-    <button type="submit" class="botao">Conectar</button>
+    <?php if (empty($previa)): ?>
+        <button type="submit" class="botao">Conectar</button>
+    <?php else: ?>
+        <button type="button" class="botao" disabled>Conectar</button>
+    <?php endif; ?>
 </form>

@@ -2,6 +2,10 @@
 /** @var string $content */
 /** @var array<string, mixed>|null $site */
 $tituloPagina = $site['titulo'] ?? 'Wi-Fi';
+$base = $site ? '/guest/s/' . rawurlencode((string) $site['unifi_site']) : null;
+// Versão nos endereços de tema e logo para o navegador buscar de novo quando mudarem
+$logo = $base && !empty($site['logo_arquivo']) ? $base . '/logo?v=' . substr(md5((string) $site['logo_arquivo']), 0, 8) : '/assets/logo.png';
+$tema = $base && !empty($site['cor_primaria']) ? $base . '/tema.css?v=' . substr(md5((string) $site['cor_primaria']), 0, 8) : null;
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -15,11 +19,13 @@ $tituloPagina = $site['titulo'] ?? 'Wi-Fi';
     <title><?= e($tituloPagina) ?></title>
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="stylesheet" href="/assets/portal.css">
+    <?php if ($tema): ?><link rel="stylesheet" href="<?= e($tema) ?>"><?php endif; ?>
 </head>
 <body>
     <main class="card">
+        <?php if (!empty($previa)): ?><p class="previa"><span>Prévia</span></p><?php endif; ?>
         <header class="cabecalho">
-            <img class="logo" src="/assets/logo.png" alt="" width="72" height="72">
+            <img class="logo" src="<?= e($logo) ?>" alt="" width="72" height="72">
             <h1><?= e($tituloPagina) ?></h1>
         </header>
         <?= $content ?>

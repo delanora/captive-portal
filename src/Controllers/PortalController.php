@@ -8,6 +8,7 @@ use App\Http\Request;
 use App\Http\Response;
 use App\Http\Session;
 use App\Portal\FieldCatalog;
+use App\Portal\Theme;
 use App\Services;
 use App\Validation\Validators;
 use Throwable;
@@ -158,13 +159,42 @@ final class PortalController
 
     public function terms(string $site): Response
     {
-        $s = $this->app->sites()->findActive($site);
+        // Termos também de site inativo: não há dado sensível e a prévia do painel linka para cá
+        $s = $this->app->sites()->findByUnifiSite($site);
         if ($s === null) {
             return $this->page('portal/erro', ['titulo' => 'Rede não encontrada',
                 'mensagem' => 'Este portal não está disponível.'], 404);
         }
 
         return $this->page('portal/termos', ['site' => $s]);
+    }
+
+    /** CSS com a cor do site (arquivo separado por causa da CSP sem estilo inline). */
+    public function tema(string $site): Response
+    {
+        $s = $this->app->sites()->findByUnifiSite($site);
+        $css = $s && $s['cor_primaria'] ? Theme::css((string) $s['cor_primaria']) : '';
+
+        return (new Response($css, 200, ['Content-Type' => 'text/css; charset=utf-8']))
+            ->withHeader('Cache-Control', 'public, max-age=300');
+    }
+
+    /** Logo do site, sempre servido como PNG (o arquivo foi regravado no envio). */
+    public function logo(string $site): Response
+    {
+        $s = $this->app->sites()->findByUnifiSite($site);
+        $file = $s ? $this->app->logos()->file($s['logo_arquivo']) : null;
+        if ($file === null) {
+            return Response::redirect('/assets/logo.png');
+        }
+
+        return Response::stream(static function () use ($file): void {
+            readfile($file);
+        }, [
+            'Content-Type'   => 'image/png',
+            'Content-Length' => (string) filesize($file),
+            'Cache-Control'  => 'public, max-age=300',
+        ]);
     }
 
     /**

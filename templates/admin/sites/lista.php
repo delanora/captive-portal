@@ -1,10 +1,13 @@
 <?php
 /** @var list<array<string, mixed>> $sites */
 ?>
-<h1>Sites</h1>
+<div class="titulo-acoes">
+    <h1>Sites</h1>
+    <a class="botao" href="/admin/sites/novo">Novo site</a>
+</div>
 <div class="tabela">
     <table>
-        <thead><tr><th>Nome</th><th>ID UniFi</th><th>Cliente</th><th>Controladora</th><th class="num">Duração</th><th>Último acesso</th><th>Situação</th></tr></thead>
+        <thead><tr><th>Nome</th><th>ID UniFi</th><th>Cliente</th><th>Controladora</th><th class="num">Duração</th><th>Último acesso</th><th>Situação</th><th></th></tr></thead>
         <tbody>
         <?php foreach ($sites as $s): ?>
             <tr>
@@ -15,9 +18,10 @@
                 <td class="num"><?= e($s['duracao_minutos']) ?> min</td>
                 <td class="mono"><?= $s['ultimo_acesso'] ? e(date('d/m/Y H:i', strtotime((string) $s['ultimo_acesso']))) : '<span class="suave">—</span>' ?></td>
                 <td><?= (int) $s['ativo'] ? '<span class="pill pill-ok">Ativo</span>' : '<span class="pill">Inativo</span>' ?></td>
+                <td class="acoes"><a href="/admin/sites/<?= e($s['id']) ?>">Editar</a></td>
             </tr>
         <?php endforeach; ?>
-        <?php if (!$sites): ?><tr><td colspan="7" class="vazio">Nenhum site cadastrado.</td></tr><?php endif; ?>
+        <?php if (!$sites): ?><tr><td colspan="8" class="vazio">Nenhum site cadastrado.</td></tr><?php endif; ?>
         </tbody>
     </table>
 </div>

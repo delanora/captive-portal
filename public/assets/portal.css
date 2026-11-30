@@ -123,6 +123,7 @@ a { color: var(--primaria); text-underline-offset: 2px; }
 }
 .botao:hover { background: var(--primaria-hover); color: #fff; }
 .botao:active { background: var(--primaria-pressionada); }
+.botao:disabled { opacity: .45; cursor: not-allowed; }
 .botao:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--primaria), 0 0 0 4px var(--halo); }
 
 .alerta {
@@ -139,6 +140,12 @@ a { color: var(--primaria); text-underline-offset: 2px; }
 .mensagem .botao { margin-top: 16px; }
 .termos-texto { font-size: 14px; max-height: 60vh; overflow-y: auto; margin-bottom: 12px; padding-right: 4px; }
 .versao { color: var(--sutil); font-size: 13px; }
+
+.previa { margin: -16px 0 8px; text-align: center; }
+.previa span {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: #F8F2DA; color: #7A5E10; border: 1px solid #E5D696;
+}
 
 .rodape {
     text-align: center; color: var(--sutil); font-size: 12px;

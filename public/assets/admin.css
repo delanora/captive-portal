@@ -212,6 +212,38 @@ td.quebra { white-space: normal; }
 
 .paginacao { display: flex; gap: 16px; align-items: center; justify-content: flex-end; margin-top: 12px; color: var(--ardosia); font-size: 13px; }
 
+/* Edição de site */
+.layout-edicao { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.formulario-largo { max-width: none; }
+.secao { font-size: 16px; font-weight: 600; margin: 32px 0 0; padding-top: 16px; border-top: 1px solid var(--linha-suave); }
+.formulario > .secao:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+.secao .suave { font-size: 13px; font-weight: 400; margin-left: 8px; }
+.grade-2, .grade-3 { display: grid; gap: 0 16px; }
+.grade-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grade-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+textarea {
+    width: 100%; padding: 8px 10px; margin-top: 8px; resize: vertical;
+    font: 400 14px/1.5 var(--fonte); color: var(--tinta);
+    background: var(--superficie); border: 1px solid var(--linha-forte); border-radius: 2px;
+}
+textarea:focus { outline: none; border-color: var(--primaria); box-shadow: 0 0 0 3px var(--halo); }
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--perigo-texto); }
+.erro-campo { color: var(--perigo-texto); font-size: 13px; margin: 6px 0 0; }
+.linha-cor input[type="color"] { width: 44px; padding: 2px; cursor: pointer; }
+.tabela-campos { margin-top: 8px; }
+.tabela-campos td, .tabela-campos th { width: 1%; }
+.tabela-campos td:first-child, .tabela-campos th:first-child { width: auto; }
+input[type="file"] { height: auto; padding: 6px; font-size: 13px; }
+
+.lateral { display: grid; gap: 16px; }
+.painel-corpo { padding: 16px; display: grid; gap: 8px; }
+.painel-corpo form { display: grid; gap: 8px; margin: 0; }
+.bloco { width: 100%; }
+.logo-previa { width: 96px; height: 96px; object-fit: contain; border: 1px solid var(--linha); border-radius: 4px; padding: 8px; background: #FFFFFF; }
+.diagnostico { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; margin: 0; align-items: center; }
+.diagnostico dt { color: var(--ardosia); font-size: 13px; }
+.diagnostico dd { margin: 0; text-align: right; }
+
 /* Início */
 .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 32px; border: 1px solid var(--linha); border-radius: 4px; background: var(--superficie); }
 .indicador { padding: 16px; border-right: 1px solid var(--linha); }
@@ -233,4 +265,12 @@ td.quebra { white-space: normal; }
     .filtros label { flex: 1 1 160px; }
     .filtros label > input, .filtros label > select, .filtros input[type="search"] { min-width: 0; }
     .indicador { border-right: 0; border-bottom: 1px solid var(--linha); }
+}
+
+@media (max-width: 960px) {
+    .layout-edicao { grid-template-columns: minmax(0, 1fr); }
+    .grade-3 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+    .grade-2 { grid-template-columns: minmax(0, 1fr); }
 }

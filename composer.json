@@ -7,6 +7,7 @@
         "php": ">=8.4",
         "ext-pdo_mysql": "*",
         "ext-curl": "*",
+        "ext-gd": "*",
         "ext-mbstring": "*",
         "ext-sodium": "*",
         "ext-intl": "*"

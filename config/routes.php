@@ -22,6 +22,8 @@ $router->get('/health', [HealthController::class, 'index']);
 $router->get('/guest/s/{site}', [PortalController::class, 'show']);
 $router->post('/guest/s/{site}/conectar', [PortalController::class, 'connect']);
 $router->get('/guest/s/{site}/termos', [PortalController::class, 'terms']);
+$router->get('/guest/s/{site}/tema.css', [PortalController::class, 'tema']);
+$router->get('/guest/s/{site}/logo', [PortalController::class, 'logo']);
 
 // Painel administrativo (restrito à rede interna no nginx e na aplicação)
 $router->get('/admin/login', [AuthController::class, 'form']);
@@ -44,6 +46,14 @@ $router->post('/admin/controladoras/{id}', [ControladorasController::class, 'sal
 $router->post('/admin/controladoras/{id}/testar', [ControladorasController::class, 'testar']);
 
 $router->get('/admin/sites', [SitesController::class, 'index']);
+$router->get('/admin/sites/novo', [SitesController::class, 'novo']);
+$router->get('/admin/sites/novo/configurar', [SitesController::class, 'configurar']);
+$router->post('/admin/sites', [SitesController::class, 'criar']);
+$router->get('/admin/sites/{id}', [SitesController::class, 'editar']);
+$router->post('/admin/sites/{id}', [SitesController::class, 'salvar']);
+$router->post('/admin/sites/{id}/ativo', [SitesController::class, 'ativo']);
+$router->post('/admin/sites/{id}/logo', [SitesController::class, 'logo']);
+$router->get('/admin/sites/{id}/previa', [SitesController::class, 'previa']);
 
 $router->get('/admin/visitantes', [VisitantesController::class, 'index']);
 $router->get('/admin/visitantes/exportar', [VisitantesController::class, 'exportar']);

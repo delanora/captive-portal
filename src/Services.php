@@ -11,6 +11,7 @@ use App\Admin\VisitorQuery;
 use App\Database\Database;
 use App\Portal\GuestLoginRepository;
 use App\Portal\HelpdeskExporter;
+use App\Portal\LogoStore;
 use App\Portal\SiteRepository;
 use App\Security\Crypto;
 use App\Security\RateLimiter;
@@ -82,6 +83,17 @@ final class Services
     public function visitors(array $filtros): VisitorQuery
     {
         return new VisitorQuery($this->db()->local(), $filtros);
+    }
+
+    public function logos(): LogoStore
+    {
+        return new LogoStore($this->stateDir() . '/logos');
+    }
+
+    /** IP que as controladoras devem usar como portal externo (para o diagnóstico dos sites). */
+    public function portalIp(): string
+    {
+        return (string) $this->config->get('portal.ip', '172.16.31.172');
     }
 
     public function stateDir(): string

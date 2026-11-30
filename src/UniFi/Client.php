@@ -65,6 +65,26 @@ final class Client
     }
 
     /**
+     * Configuração do portal de visitantes do site (somente leitura).
+     *
+     * @return array{portal_ativo: bool, portal_externo: bool, ip_portal: string, redirect_https: bool}|null
+     */
+    public function guestAccess(string $site): ?array
+    {
+        foreach ($this->network('GET', '/api/s/' . rawurlencode($site) . '/get/setting') as $s) {
+            if (($s['key'] ?? null) === 'guest_access') {
+                return [
+                    'portal_ativo'   => (bool) ($s['portal_enabled'] ?? false),
+                    'portal_externo' => ($s['auth'] ?? '') === 'custom',
+                    'ip_portal'      => (string) ($s['custom_ip'] ?? ''),
+                    'redirect_https' => (bool) ($s['redirect_https'] ?? false),
+                ];
+            }
+        }
+        return null;
+    }
+
+    /**
      * Requisição à aplicação Network com nova tentativa única após relogin.
      *
      * @param array<string, mixed>|null $body
