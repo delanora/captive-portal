@@ -22,9 +22,19 @@ if [[ -n "$(git status --porcelain)" ]]; then
     exit 1
 fi
 
-before=$(git rev-parse --short HEAD)
-git fetch --quiet origin "$BRANCH"
-git merge --ff-only --quiet "origin/$BRANCH"
+if [[ "${1:-}" == "--pos-atualizacao" ]]; then
+    # Reexecução após o git trazer uma versão nova deste script
+    before="$2"
+else
+    before=$(git rev-parse --short HEAD)
+    git fetch --quiet origin "$BRANCH"
+    git merge --ff-only --quiet "origin/$BRANCH"
+
+    # O bash lê o script aos poucos: se ele mudou no merge, reexecuta a versão nova
+    if ! git diff --quiet "$before" HEAD -- bin/deploy.sh; then
+        exec "$APP_DIR/bin/deploy.sh" --pos-atualizacao "$before"
+    fi
+fi
 after=$(git rev-parse --short HEAD)
 
 COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --no-progress --quiet --optimize-autoloader
