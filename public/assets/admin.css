@@ -146,7 +146,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 }
 .menu-sair:hover { background: var(--erro-fundo); color: var(--erro-texto); }
 
-.conteudo { width: 100%; max-width: 1240px; padding: 32px 32px 64px; }
+.conteudo { width: 100%; min-width: 0; padding: 32px 32px 64px; }
 .conteudo-login { max-width: 420px; margin: 0 auto; padding-top: 12vh; }
 
 /* Avisos */
