@@ -27,7 +27,8 @@ Marque `[x]` ao concluir. Itens com **[confirmar]** dependem de verificação an
 - [ ] Escrever um mecanismo simples de migrations (arquivos SQL numerados + tabela de controle)
 - [ ] Endurecer o nginx: sem listagem de diretórios, bloqueio de dotfiles, cabeçalhos de segurança, limite de tamanho de requisição
 - [ ] Firewall: liberar 80 (e 443 no futuro) publicamente e restringir o SSH à rede interna
-- [ ] Criar um repositório remoto para o git (onde? **[confirmar]**) e definir o processo de deploy
+- [x] Criar o repositório remoto (Gitea `ssh://git@172.16.31.24:222/felipe/captive-portal.git`)
+- [ ] Definir o processo de deploy
 - [ ] Rotina de backup do schema e do código, com teste de restauração
 - [ ] Endpoint `/health` respondendo
 
