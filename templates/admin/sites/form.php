@@ -30,7 +30,7 @@ $cor = (string) ($s['cor_primaria'] ?? '');
     <div class="aviso aviso-erro" role="alert"><?= e($erros['geral'] ?? 'Confira os campos destacados.') ?></div>
 <?php endif; ?>
 
-<div class="layout-edicao">
+<div class="layout-edicao<?= $novo ? ' layout-unico' : '' ?>">
 <form method="post" action="<?= $novo ? '/admin/sites' : '/admin/sites/' . e($s['id']) ?>" class="formulario formulario-largo" novalidate>
     <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
     <?php if ($novo): ?>

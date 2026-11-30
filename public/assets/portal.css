@@ -124,6 +124,7 @@ a { color: var(--primaria); text-underline-offset: 2px; }
 .botao:hover { background: var(--primaria-hover); color: #fff; }
 .botao:active { background: var(--primaria-pressionada); }
 .botao:disabled { opacity: .45; cursor: not-allowed; }
+.botao[aria-disabled="true"] { cursor: not-allowed; }
 .botao:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--primaria), 0 0 0 4px var(--halo); }
 
 .alerta {

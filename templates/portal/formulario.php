@@ -58,6 +58,6 @@ $base = '/guest/s/' . rawurlencode((string) $site['unifi_site']);
     <?php if (empty($previa)): ?>
         <button type="submit" class="botao">Conectar</button>
     <?php else: ?>
-        <button type="button" class="botao" disabled>Conectar</button>
+        <button type="button" class="botao" aria-disabled="true">Conectar</button>
     <?php endif; ?>
 </form>
