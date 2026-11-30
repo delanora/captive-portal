@@ -23,13 +23,17 @@ final class Session
         $https = (($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off');
 
         session_name($name);
-        session_set_cookie_params([
+        $ok = session_set_cookie_params([
             'lifetime' => 0,
             'path'     => $path,
             'secure'   => $https,
             'httponly' => true,
             'samesite' => $sameSite,
         ]);
+        // Falha aqui significa cookie sem os atributos de segurança: melhor não seguir
+        if (!$ok || ini_get('session.cookie_samesite') !== $sameSite) {
+            throw new \RuntimeException('Não foi possível configurar o cookie de sessão (verifique php_admin_* no pool do PHP-FPM)');
+        }
         session_start();
     }
 
